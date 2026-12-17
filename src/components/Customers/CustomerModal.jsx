@@ -416,6 +416,9 @@ export default function CustomerModal({ customerToEdit, isOpen, onClose }) {
                   value={formData.anniversaryDate}
                   onChange={(e) => setFormData({ ...formData, anniversaryDate: e.target.value })}
                 />
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '3px' }}>
+                  💍 Automatically calculates milestone (1st, 2nd, 5th, 10th... anniversary) every year
+                </div>
               </div>
             </div>
 

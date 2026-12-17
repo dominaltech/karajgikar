@@ -5,7 +5,16 @@
 
 import React, { useState, useEffect } from 'react';
 import { useCRM } from '../../context/CRMContext.jsx';
-import { getAllMessages, markMessageStatus, removeMessage, clearAllMessages, getAllCampaigns } from '../../services/campaignService.js';
+import {
+  getAllMessages,
+  markMessageStatus,
+  removeMessage,
+  clearAllMessages,
+  getAllCampaigns,
+  sendFast2SMSSMS,
+  scheduleFast2SMSSMS,
+  formatFast2SMSScheduleTime
+} from '../../services/campaignService.js';
 import {
   MessageSquare,
   Send,
@@ -18,7 +27,10 @@ import {
   RefreshCw,
   Sparkles,
   Filter,
-  CheckCheck
+  CheckCheck,
+  Calendar,
+  X,
+  CheckCircle2
 } from 'lucide-react';
 
 export default function MessageQueueView() {
@@ -30,6 +42,9 @@ export default function MessageQueueView() {
   const [filterChannel, setFilterChannel] = useState('ALL');
   const [filterCampaign, setFilterCampaign] = useState('ALL');
   const [loading, setLoading] = useState(true);
+  const [schedulingMsg, setSchedulingMsg] = useState(null);
+  const [scheduleDateVal, setScheduleDateVal] = useState('');
+  const [isSubmittingSchedule, setIsSubmittingSchedule] = useState(false);
 
   useEffect(() => {
     async function loadMessages() {
@@ -101,6 +116,70 @@ export default function MessageQueueView() {
     triggerRefresh();
   };
 
+  const handleSendViaFast2SMS = async (msg) => {
+    if (!msg.mobile) {
+      showToast('No mobile number for this recipient', 'warning');
+      return;
+    }
+    try {
+      const res = await sendFast2SMSSMS(msg.mobile, msg.message);
+      if (res && res.return) {
+        await markMessageStatus(msg.id, 'SENT');
+        showToast(`✨ SMS dispatched to ${msg.mobile} via Fast2SMS!`, 'success');
+        triggerRefresh();
+      } else {
+        showToast(`Fast2SMS notice: ${res.message || res.error || 'Check balance'}`, 'error');
+      }
+    } catch (e) {
+      showToast('Error sending SMS: ' + e.message, 'error');
+    }
+  };
+
+  const handleOpenScheduleModal = (msg) => {
+    setSchedulingMsg(msg);
+    const target = new Date();
+    target.setDate(target.getDate() + 1);
+    target.setHours(10, 0, 0, 0);
+    const localIso = new Date(target.getTime() - target.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    setScheduleDateVal(localIso);
+  };
+
+  const handleConfirmSchedule = async () => {
+    if (!schedulingMsg) return;
+    if (!scheduleDateVal) {
+      showToast('Please select a valid future date & time', 'warning');
+      return;
+    }
+
+    const targetDate = new Date(scheduleDateVal);
+    if (isNaN(targetDate.getTime()) || targetDate.getTime() <= Date.now() + 60000) {
+      showToast('Scheduled time must be at least 2 minutes in the future', 'warning');
+      return;
+    }
+
+    try {
+      setIsSubmittingSchedule(true);
+      const scheduleTimeStr = formatFast2SMSScheduleTime(targetDate);
+      const res = await scheduleFast2SMSSMS(schedulingMsg.mobile, schedulingMsg.message, scheduleTimeStr);
+      if (res && res.return) {
+        await markMessageStatus(schedulingMsg.id, 'SCHEDULED', {
+          fast2smsRequestId: res.request_id || '',
+          scheduledAt: targetDate.toISOString(),
+          scheduleTimeStr: scheduleTimeStr
+        });
+        showToast(`⏰ Scheduled on Fast2SMS cloud for ${scheduleTimeStr}! (Req ID: ${res.request_id || 'OK'})`, 'success');
+        setSchedulingMsg(null);
+        triggerRefresh();
+      } else {
+        showToast(`Fast2SMS notice: ${res.message || res.error || 'Check schedule format'}`, 'error');
+      }
+    } catch (err) {
+      showToast('Scheduling error: ' + err.message, 'error');
+    } finally {
+      setIsSubmittingSchedule(false);
+    }
+  };
+
   const copyMessage = (msg) => {
     navigator.clipboard.writeText(msg.message);
     showToast('Message copied to clipboard', 'info');
@@ -114,6 +193,7 @@ export default function MessageQueueView() {
   });
 
   const pendingCount = messages.filter(m => m.status === 'PENDING').length;
+  const scheduledCount = messages.filter(m => m.status === 'SCHEDULED').length;
   const sentCount = messages.filter(m => m.status === 'SENT').length;
 
   return (
@@ -131,7 +211,7 @@ export default function MessageQueueView() {
 
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button className="btn btn-secondary" onClick={() => setActiveView('festivals')}>
-            <Sparkles size={14} /> Launch Campaign
+            <Sparkles size={14} /> Festival Schedule
           </button>
           <button className="btn btn-secondary" onClick={() => triggerRefresh()}>
             <RefreshCw size={14} /> Refresh
@@ -180,7 +260,7 @@ export default function MessageQueueView() {
       </div>
 
       {/* Queue Metrics */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '20px' }}>
         <div
           className="card"
           style={{
@@ -193,7 +273,22 @@ export default function MessageQueueView() {
           <h3 style={{ fontSize: '1.6rem', color: 'var(--color-warning)', margin: '4px 0' }}>
             {pendingCount}
           </h3>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Awaiting gateway processing</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Awaiting manual or auto dispatch</span>
+        </div>
+
+        <div
+          className="card"
+          style={{
+            cursor: 'pointer',
+            borderColor: filterStatus === 'SCHEDULED' ? 'var(--color-gold)' : 'var(--border-color-subtle)'
+          }}
+          onClick={() => setFilterStatus(filterStatus === 'SCHEDULED' ? 'ALL' : 'SCHEDULED')}
+        >
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Scheduled on Cloud</span>
+          <h3 style={{ fontSize: '1.6rem', color: '#38BDF8', margin: '4px 0' }}>
+            {scheduledCount}
+          </h3>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Fast2SMS cloud auto-delivery</span>
         </div>
 
         <div
@@ -219,7 +314,7 @@ export default function MessageQueueView() {
           }}
           onClick={() => setFilterStatus('ALL')}
         >
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Total Queued</span>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Total Messages</span>
           <h3 style={{ fontSize: '1.6rem', color: 'var(--color-cream)', margin: '4px 0' }}>
             {messages.length}
           </h3>
@@ -237,12 +332,13 @@ export default function MessageQueueView() {
           {/* Status Filter */}
           <select
             className="form-select"
-            style={{ width: 'auto', minWidth: '130px', padding: '6px 12px', fontSize: '0.82rem' }}
+            style={{ width: 'auto', minWidth: '150px', padding: '6px 12px', fontSize: '0.82rem' }}
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
           >
             <option value="ALL">All Statuses ({messages.length})</option>
             <option value="PENDING">⏳ Pending ({pendingCount})</option>
+            <option value="SCHEDULED">⏰ Scheduled on Cloud ({scheduledCount})</option>
             <option value="SENT">✅ Sent ({sentCount})</option>
           </select>
 
@@ -328,12 +424,21 @@ export default function MessageQueueView() {
                     </td>
 
                     <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                      {msg.createdAt ? new Date(msg.createdAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : '-'}
+                      {msg.status === 'SCHEDULED' && msg.scheduledAt ? (
+                        <div>
+                          <span style={{ color: '#38BDF8', fontWeight: 600 }}>⏰ {new Date(msg.scheduledAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>
+                          {msg.fast2smsRequestId && (
+                            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Req: {msg.fast2smsRequestId}</div>
+                          )}
+                        </div>
+                      ) : (
+                        msg.createdAt ? new Date(msg.createdAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : '-'
+                      )}
                     </td>
 
                     <td>
-                      <span className={`badge ${msg.status === 'SENT' ? 'badge-success' : msg.status === 'FAILED' ? 'badge-danger' : 'badge-warning'}`}>
-                        {msg.status}
+                      <span className={`badge ${msg.status === 'SENT' ? 'badge-success' : msg.status === 'SCHEDULED' ? 'badge-info' : msg.status === 'FAILED' ? 'badge-danger' : 'badge-warning'}`}>
+                        {msg.status === 'SCHEDULED' ? '⏰ SCHEDULED' : msg.status}
                       </span>
                     </td>
 
@@ -354,6 +459,25 @@ export default function MessageQueueView() {
                           >
                             <ExternalLink size={13} /> Send
                           </button>
+                        )}
+                        {msg.channel === 'SMS' && msg.status === 'PENDING' && (
+                          <>
+                            <button
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => handleOpenScheduleModal(msg)}
+                              title="Schedule on Fast2SMS cloud (delivers even if PC is off!)"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: 'var(--color-gold)', fontWeight: 600 }}
+                            >
+                              <Clock size={12} /> Schedule
+                            </button>
+                            <button
+                              className="btn btn-primary btn-sm"
+                              onClick={() => handleSendViaFast2SMS(msg)}
+                              title="Dispatch SMS immediately via Fast2SMS"
+                            >
+                              <Send size={13} /> Send SMS
+                            </button>
+                          </>
                         )}
                         {msg.status === 'PENDING' && (
                           <button
@@ -381,6 +505,119 @@ export default function MessageQueueView() {
           </table>
         </div>
       </div>
+
+      {/* Fast2SMS Scheduling Modal */}
+      {schedulingMsg && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.75)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+            padding: '16px'
+          }}
+          onClick={() => setSchedulingMsg(null)}
+        >
+          <div
+            className="card"
+            style={{
+              width: '100%',
+              maxWidth: '460px',
+              padding: 0,
+              border: '1px solid var(--border-color)',
+              boxShadow: '0 12px 36px rgba(0,0,0,0.4)',
+              background: 'var(--bg-card)'
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="card-header" style={{ borderBottom: '1px solid var(--border-color)', padding: '14px 18px' }}>
+              <h3 className="card-title" style={{ fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Clock size={18} color="var(--color-gold)" /> Schedule SMS on Fast2SMS Cloud
+              </h3>
+              <button className="btn-icon" onClick={() => setSchedulingMsg(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ padding: '16px 20px' }}>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>
+                Recipient: <strong style={{ color: 'var(--text-main)' }}>{schedulingMsg.customerName || 'Customer'}</strong> ({schedulingMsg.mobile})
+              </p>
+
+              <div style={{ background: 'var(--bg-secondary)', padding: '10px 14px', borderRadius: '6px', border: '1px solid var(--border-color-subtle)', marginBottom: '14px' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>MESSAGE PREVIEW:</span>
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-main)', margin: 0, wordBreak: 'break-word', lineHeight: 1.4 }}>
+                  {schedulingMsg.message}
+                </p>
+              </div>
+
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                  <Calendar size={14} color="var(--color-gold)" /> Select Dispatch Date & Time (IST):
+                </label>
+                <input
+                  type="datetime-local"
+                  className="form-input"
+                  value={scheduleDateVal}
+                  onChange={e => setScheduleDateVal(e.target.value)}
+                  style={{ width: '100%', fontSize: '0.9rem', padding: '8px 12px' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '14px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    const tmrw = new Date();
+                    tmrw.setDate(tmrw.getDate() + 1);
+                    tmrw.setHours(10, 0, 0, 0);
+                    const iso = new Date(tmrw.getTime() - tmrw.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                    setScheduleDateVal(iso);
+                  }}
+                >
+                  Tomorrow 10:00 AM
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    const in2h = new Date(Date.now() + 2 * 60 * 60 * 1000);
+                    const iso = new Date(in2h.getTime() - in2h.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                    setScheduleDateVal(iso);
+                  }}
+                >
+                  In 2 Hours
+                </button>
+              </div>
+
+              <div style={{ background: 'rgba(56, 189, 248, 0.1)', padding: '10px 12px', borderRadius: '6px', border: '1px solid rgba(56, 189, 248, 0.25)', fontSize: '0.78rem', color: '#38BDF8', lineHeight: 1.4 }}>
+                💡 <strong>Cloud Guarantee:</strong> Once scheduled, Fast2SMS cloud holds this message and delivers it automatically even if your shop's computer is turned off.
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', padding: '12px 18px', borderTop: '1px solid var(--border-color)', background: 'var(--bg-secondary)', borderRadius: '0 0 var(--border-radius-md) var(--border-radius-md)' }}>
+              <button className="btn btn-secondary" onClick={() => setSchedulingMsg(null)}>
+                Cancel
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={handleConfirmSchedule}
+                disabled={isSubmittingSchedule}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              >
+                <Clock size={15} /> {isSubmittingSchedule ? 'Scheduling...' : 'Confirm Cloud Schedule'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

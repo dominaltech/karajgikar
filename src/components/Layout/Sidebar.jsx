@@ -8,11 +8,12 @@ import { getAllMessages } from '../../services/campaignService.js';
 import {
   LayoutDashboard,
   Users,
-  Clock,
+  ShoppingBag,
   Cake,
   Sparkles,
   UserX,
   MessageSquare,
+  FileWarning,
   Settings,
   ChevronLeft,
   ChevronRight
@@ -26,6 +27,7 @@ export default function Sidebar() {
     setSidebarCollapsed,
     mobileMenuOpen,
     setMobileMenuOpen,
+    tallyStatus,
     refreshKey,
     t
   } = useCRM();
@@ -45,14 +47,17 @@ export default function Sidebar() {
     loadPending();
   }, [refreshKey]);
 
+  const errorAlertCount = Number(tallyStatus?.errorLogCount || 0) + (!tallyStatus?.tallyOnline && tallyStatus?.agentOnline ? 1 : 0);
+
   const menuItems = [
     { id: 'dashboard', label: t('nav_dashboard'), icon: LayoutDashboard },
     { id: 'customers', label: t('nav_customers'), icon: Users },
-    { id: 'followups', label: t('nav_followups'), icon: Clock },
+    { id: 'purchases', label: t('nav_purchases'), icon: ShoppingBag },
     { id: 'birthdays', label: t('nav_birthdays'), icon: Cake },
     { id: 'festivals', label: t('nav_festivals'), icon: Sparkles },
     { id: 'inactive', label: t('nav_inactive'), icon: UserX },
     { id: 'messages', label: t('nav_messages'), icon: MessageSquare, badge: pendingMsgCount },
+    { id: 'logs', label: t('nav_logs'), icon: FileWarning, badge: errorAlertCount },
     { id: 'settings', label: t('nav_settings'), icon: Settings },
   ];
 
@@ -63,16 +68,37 @@ export default function Sidebar() {
 
   return (
     <aside className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${mobileMenuOpen ? 'mobile-open' : ''}`}>
-      {/* Brand Header */}
-      <div className="sidebar-header">
-        <img src="assets/logo.svg" alt="Karajgikar Jewellers" className="sidebar-logo-img" />
+      {/* Sidebar Header (Adjusted with Toggle, shop name moved to main header) */}
+      <div
+        className="sidebar-header"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: sidebarCollapsed ? 'center' : 'space-between',
+          padding: sidebarCollapsed ? '0' : '0 16px'
+        }}
+      >
         {!sidebarCollapsed && (
-          <div className="sidebar-brand-text">
-            <span className="sidebar-brand-title">{t('brand_name')}</span>
-            <span className="sidebar-brand-sub">{t('brand_sub')}</span>
-            <span className="sidebar-brand-tagline">{t('brand_tagline')}</span>
-          </div>
+          <span
+            style={{
+              fontSize: '0.74rem',
+              fontWeight: 700,
+              letterSpacing: '1.5px',
+              color: 'var(--text-muted)',
+              textTransform: 'uppercase'
+            }}
+          >
+            CRM Console
+          </span>
         )}
+        <button
+          className="sidebar-toggle-btn"
+          onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+          title={sidebarCollapsed ? 'Expand Navigation' : 'Collapse Navigation'}
+          style={{ width: '32px', height: '32px' }}
+        >
+          {sidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+        </button>
       </div>
 
       {/* Navigation Links */}

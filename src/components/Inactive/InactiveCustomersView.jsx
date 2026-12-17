@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 
 export default function InactiveCustomersView() {
-  const { setActiveCustomerProfileId, showToast, triggerRefresh, setActiveView } = useCRM();
+  const { setActiveCustomerProfileId, showToast, triggerRefresh, setActiveView, refreshKey } = useCRM();
 
   const [customers, setCustomers] = useState([]);
   const [purchases, setPurchases] = useState([]);
@@ -28,7 +28,7 @@ export default function InactiveCustomersView() {
   const [loading, setLoading] = useState(true);
   const [winBackModalOpen, setWinBackModalOpen] = useState(false);
   const [winBackMessage, setWinBackMessage] = useState(
-    'आदरणीय {customer_name} जी, Karajgikar Jewellers मध्ये आपण बऱ्याच दिवसांपासून भेट दिली नाही. आम्ही आपल्यासाठी खास ₹५०० चे गोल्ड मेकिंग डिस्काउंट व्हाउचर राखीव ठेवले आहे! 🪙✨ आजच भेट द्या: 274, सराफ कट्टा, सोलापूर.'
+    'आदरणीय {customer_name} जी, Karajgikar Jewellers मध्ये आपण बऱ्याच दिवसांपासून भेट दिली नाही. आम्ही आपल्यासाठी खास ₹५०० चे गोल्ड मेकिंग डिस्काउंट व्हाउचर राखीव ठेवले आहे! 🪙✨ आजच भेट द्या: 274, East Mangalwar Peth, Warad Complex, Saraf Bazar, Solapur-413002.'
   );
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function InactiveCustomersView() {
       }
     }
     loadData();
-  }, []);
+  }, [refreshKey]);
 
   // Compute last purchase date for each customer
   const lastPurchaseMap = {};
@@ -64,12 +64,12 @@ export default function InactiveCustomersView() {
 
   // Filter inactive customers
   const inactiveCustomers = customers.filter(cust => {
-    const lastDateStr = lastPurchaseMap[cust.id] || cust.createdAt;
+    const lastDateStr = cust.latestBill?.date || lastPurchaseMap[cust.id] || cust.createdAt;
     if (!lastDateStr) return true;
     const lastDate = new Date(lastDateStr);
     return lastDate < thresholdDate;
   }).map(cust => {
-    const lastDateStr = lastPurchaseMap[cust.id] || cust.createdAt;
+    const lastDateStr = cust.latestBill?.date || lastPurchaseMap[cust.id] || cust.createdAt;
     const lastDate = lastDateStr ? new Date(lastDateStr) : null;
     const diffMonths = lastDate ? Math.floor((now - lastDate) / (1000 * 60 * 60 * 24 * 30.4)) : 12;
     return {
@@ -210,17 +210,21 @@ export default function InactiveCustomersView() {
 
                     <td style={{ textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', gap: '6px' }}>
-                        {cust.mobile && (
-                          <a
-                            href={`https://wa.me/91${cust.mobile.replace(/\D/g, '')}?text=${encodeURIComponent(winBackMessage.replace('{customer_name}', cust.name))}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="btn btn-success btn-sm"
-                            title="Send WhatsApp Win-back"
-                          >
-                            <MessageCircle size={13} /> Re-engage
-                          </a>
-                        )}
+                        {cust.mobile && (() => {
+                          const clean = cust.mobile.replace(/\D/g, '');
+                          const phone = clean.startsWith('91') ? clean : (clean.length === 10 ? `91${clean}` : clean);
+                          return (
+                            <a
+                              href={`https://wa.me/${phone}?text=${encodeURIComponent(winBackMessage.replace('{customer_name}', cust.name || 'Valued Customer'))}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="btn btn-success btn-sm"
+                              title="Send WhatsApp Win-back"
+                            >
+                              <MessageCircle size={13} /> Re-engage
+                            </a>
+                          );
+                        })()}
                         <button
                           className="btn btn-secondary btn-sm"
                           onClick={() => setActiveCustomerProfileId(cust.id)}

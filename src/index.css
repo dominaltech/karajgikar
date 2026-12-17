@@ -3,55 +3,57 @@
    All design tokens defined via CSS custom variables
    ========================================================================== */
 
-/* 1. ROOT DESIGN VARIABLES (DARK LUXURY GOLD THEME) */
+/* 1. ROOT DESIGN VARIABLES (DARK ROSE LUXURY THEME) */
 :root {
   color-scheme: dark;
-  accent-color: #D4AF37;
+  accent-color: #E2B4BD;
 
-  /* Color Palette - Backgrounds */
-  --bg-primary: #121212;
-  --bg-secondary: #1A1A1A;
-  --bg-tertiary: #242424;
-  --bg-card: #1E1E1E;
-  --bg-hover: #2D2D2D;
-  --bg-input: #161616;
-  --bg-glass: rgba(26, 26, 26, 0.88);
-  --bg-overlay: rgba(0, 0, 0, 0.75);
+  /* Color Palette - Backgrounds (rgb(0, 0, 0) & rgb(31, 21, 12)) */
+  --bg-primary: rgb(0, 0, 0);
+  --bg-secondary: rgb(31, 21, 12);
+  --bg-tertiary: rgb(40, 27, 15);
+  --bg-card: rgb(31, 21, 12);
+  --bg-hover: rgb(48, 33, 19);
+  --bg-input: rgb(20, 13, 8);
+  --bg-glass: rgba(31, 21, 12, 0.92);
+  --bg-overlay: rgba(0, 0, 0, 0.85);
 
-  /* Brand Luxury Golds & Accents */
-  --color-gold: #D4AF37;
-  --color-gold-hover: #E5BE42;
-  --color-gold-light: #F3E5AB;
-  --color-gold-dim: rgba(212, 175, 55, 0.14);
-  --color-gold-glow: rgba(212, 175, 55, 0.25);
-  --color-cream: #F8F6F0;
-  --color-accent: #E5C158;
+  /* Brand Accents - Luxury Shade #E2B4BD (Rose Quartz / Champagne Rose) */
+  --color-gold: #E2B4BD;
+  --color-gold-hover: #EBC5CD;
+  --color-gold-light: #F5DDE2;
+  --color-gold-dim: rgba(226, 180, 189, 0.16);
+  --color-gold-glow: rgba(226, 180, 189, 0.28);
+  --color-cream: rgb(225, 220, 201);
+  --color-accent: #E2B4BD;
 
-  /* Typography Colors */
-  --text-main: #EDEDED;
-  --text-secondary: #B0B0B0;
-  --text-muted: #7E7E7E;
-  --text-dark: #121212;
-  --text-gold: #D4AF37;
+  /* Typography Colors (rgb(225, 220, 201) & #E2B4BD) */
+  --text-main: rgb(225, 220, 201);
+  --text-secondary: rgba(225, 220, 201, 0.82);
+  --text-muted: rgba(225, 220, 201, 0.55);
+  --text-dark: rgb(0, 0, 0);
+  --text-gold: #E2B4BD;
 
-  /* Status Colors */
+  /* Status Colors (Warm, Harmonized - NO harsh yellow) */
   --color-success: #22C55E;
   --color-success-bg: rgba(34, 197, 94, 0.14);
-  --color-warning: #F59E0B;
-  --color-warning-bg: rgba(245, 158, 11, 0.14);
+  --color-warning: #C26E2D;
+  --color-warning-bg: rgba(194, 110, 45, 0.16);
   --color-danger: #EF4444;
   --color-danger-bg: rgba(239, 68, 68, 0.14);
-  --color-info: #3B82F6;
-  --color-info-bg: rgba(59, 130, 246, 0.14);
+  --color-info: #38BDF8;
+  --color-info-bg: rgba(56, 189, 248, 0.14);
 
   /* Typography Stacks */
   --font-serif: "Cinzel", "Cormorant Garamond", Georgia, serif;
   --font-sans: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", Consolas, Menlo, monospace;
 
-  /* Borders & Radii */
-  --border-color: rgba(212, 175, 55, 0.22);
-  --border-color-subtle: rgba(255, 255, 255, 0.08);
+  /* Crisp Modern Architectural Bronze Borders (rgb(65, 45, 21)) */
+  --border-color: rgb(65, 45, 21);
+  --border-color-subtle: rgba(65, 45, 21, 0.6);
+  --border-gray: rgb(65, 45, 21);
+  --border-gray-light: rgb(85, 60, 30);
   --border-radius-xs: 4px;
   --border-radius-sm: 8px;
   --border-radius-md: 12px;
@@ -62,7 +64,7 @@
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.65);
-  --shadow-gold: 0 0 24px rgba(212, 175, 55, 0.22);
+  --shadow-gold: 0 0 20px rgba(226, 180, 189, 0.2);
   --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.3);
 
   /* Layout Dimensions & Speeds */
@@ -74,51 +76,53 @@
   --transition-smooth: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 2. LIGHT ROYAL IVORY THEME TOKENS */
+/* 2. LIGHT ROYAL ROSE & PORCELAIN THEME TOKENS */
 [data-theme="light"] {
   color-scheme: light;
-  accent-color: #9B7812;
+  accent-color: #C07A87;
 
-  --bg-primary: #F7F5EE;
+  --bg-primary: #FAF7F5;
   --bg-secondary: #FFFFFF;
-  --bg-tertiary: #EFE9DC;
+  --bg-tertiary: #F4ECE8;
   --bg-card: #FFFFFF;
-  --bg-hover: #E7DFCF;
-  --bg-input: #FAF8F3;
-  --bg-glass: rgba(255, 255, 255, 0.92);
-  --bg-overlay: rgba(20, 18, 14, 0.6);
+  --bg-hover: #EFE4DF;
+  --bg-input: #FFFFFF;
+  --bg-glass: rgba(255, 255, 255, 0.94);
+  --bg-overlay: rgba(30, 20, 24, 0.65);
 
-  --color-gold: #9B7812;
-  --color-gold-hover: #7F610A;
-  --color-gold-light: #5E4603;
-  --color-gold-dim: rgba(155, 120, 18, 0.12);
-  --color-gold-glow: rgba(155, 120, 18, 0.2);
-  --color-cream: #1A1713;
-  --color-accent: #9B7812;
+  --color-gold: #A95968;
+  --color-gold-hover: #8F4553;
+  --color-gold-light: #F5DDE2;
+  --color-gold-dim: rgba(226, 180, 189, 0.24);
+  --color-gold-glow: rgba(226, 180, 189, 0.35);
+  --color-cream: #1F1517;
+  --color-accent: #E2B4BD;
 
-  --text-main: #28241F;
-  --text-secondary: #5C564E;
-  --text-muted: #857E74;
+  --text-main: #1F1517;
+  --text-secondary: #5E4E52;
+  --text-muted: #8E7C81;
   --text-dark: #FFFFFF;
-  --text-gold: #9B7812;
+  --text-gold: #A95968;
 
   --color-success: #15803D;
   --color-success-bg: rgba(21, 128, 61, 0.12);
-  --color-warning: #B45309;
-  --color-warning-bg: rgba(180, 83, 9, 0.12);
+  --color-warning: #C26E2D;
+  --color-warning-bg: rgba(194, 110, 45, 0.14);
   --color-danger: #B91C1C;
   --color-danger-bg: rgba(185, 28, 28, 0.12);
-  --color-info: #1D4ED8;
-  --color-info-bg: rgba(29, 78, 216, 0.12);
+  --color-info: #0284C7;
+  --color-info-bg: rgba(2, 132, 199, 0.12);
 
-  --border-color: rgba(155, 120, 18, 0.24);
-  --border-color-subtle: rgba(0, 0, 0, 0.08);
+  --border-color: #E2D7D2;
+  --border-color-subtle: #EDE4E0;
+  --border-gray: #E2D7D2;
+  --border-gray-light: #D4C6C0;
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.12);
-  --shadow-gold: 0 0 24px rgba(155, 120, 18, 0.15);
-  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 2px 8px rgba(30, 20, 24, 0.05);
+  --shadow-md: 0 8px 24px rgba(30, 20, 24, 0.08);
+  --shadow-lg: 0 16px 48px rgba(30, 20, 24, 0.12);
+  --shadow-gold: 0 0 24px rgba(226, 180, 189, 0.25);
+  --shadow-card: 0 4px 16px rgba(30, 20, 24, 0.04);
 }
 
 /* 3. BASE RESET & GLOBAL STYLES */
@@ -212,12 +216,66 @@ button, input, select, textarea {
   margin-left: var(--sidebar-collapsed-width);
 }
 
+.main-wrapper.fullscreen-mode {
+  margin-left: 0 !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+}
+
 .main-content {
   flex: 1;
-  padding: 24px 32px 48px;
-  max-width: 1600px;
+  padding: 18px 20px 48px;
+  max-width: 100%;
   width: 100%;
-  margin: 0 auto;
+  margin: 0;
+}
+
+.main-content.fullscreen-content {
+  padding: 24px 32px 48px;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* Dark Back Button */
+.btn-dark-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: #FFFFFF !important;
+  background: #18181B !important;
+  border: 1px solid #3F3F46 !important;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.btn-dark-back:hover {
+  background: #27272A !important;
+  border-color: var(--color-gold) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 18px rgba(212, 175, 55, 0.25) !important;
+  transform: translateY(-1px);
+}
+
+.btn-dark-back:active {
+  transform: translateY(0);
+}
+
+/* Keyboard Focus States for Table Rows */
+.clickable-customer-row,
+.clickable-bill-row {
+  outline: none;
+}
+
+.clickable-customer-row:focus,
+.clickable-bill-row:focus {
+  outline: 2px solid var(--color-gold) !important;
+  background-color: rgba(212, 175, 55, 0.12) !important;
 }
 
 /* 5. SIDEBAR NAVIGATION */
@@ -323,7 +381,7 @@ button, input, select, textarea {
   color: var(--color-gold);
   border-color: var(--border-color);
   font-weight: 600;
-  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.08);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
 }
 
 .sidebar-item svg {
@@ -385,7 +443,24 @@ button, input, select, textarea {
 .header-left {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
+}
+
+.header-brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  border: 1.5px solid var(--border-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  background: #FAF7F5;
+  flex-shrink: 0;
+  transition: transform var(--transition-speed) ease;
+}
+
+.header-brand-logo:hover {
+  transform: scale(1.06);
 }
 
 .header-shop-info {
@@ -521,17 +596,35 @@ button, input, select, textarea {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-hover) 100%);
-  color: var(--text-dark);
+  background: var(--color-gold);
+  color: rgb(0, 0, 0);
   border: 1px solid var(--color-gold);
-  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.25);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  font-weight: 700;
 }
 .btn-primary:hover {
-  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.4);
+  background: var(--color-gold-hover);
+  border-color: var(--color-gold-hover);
+  color: rgb(0, 0, 0);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
   transform: translateY(-1px);
 }
 .btn-primary:active {
   transform: translateY(0);
+}
+
+[data-theme="light"] .btn-primary {
+  background: #E2B4BD;
+  color: #1F1517;
+  border: 1px solid #C07A87;
+  box-shadow: 0 2px 8px rgba(192, 122, 135, 0.25);
+  font-weight: 700;
+}
+[data-theme="light"] .btn-primary:hover {
+  background: #EBC5CD;
+  border-color: #A95968;
+  color: #1F1517;
+  box-shadow: 0 4px 14px rgba(192, 122, 135, 0.35);
 }
 
 .btn-secondary {
@@ -548,7 +641,7 @@ button, input, select, textarea {
 .btn-outline-gold {
   background: transparent;
   color: var(--color-gold);
-  border: 1px solid var(--color-gold);
+  border: 1px solid var(--border-color);
 }
 .btn-outline-gold:hover {
   background: var(--color-gold-dim);
@@ -648,19 +741,19 @@ input[type="date"], input[type="datetime-local"] {
 
 input[type="date"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
-  filter: invert(0.8) sepia(1) saturate(5) hue-rotate(5deg);
+  filter: invert(0.85);
   opacity: 0.85;
   transition: var(--transition-smooth);
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator:hover {
-  filter: invert(0.9) sepia(1) saturate(10) hue-rotate(10deg);
+  filter: invert(1);
   opacity: 1;
   transform: scale(1.15);
 }
 
 [data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(0.3) sepia(1) saturate(4) hue-rotate(5deg);
+  filter: invert(0.25);
 }
 
 /* Customer Category Radio Pills */
@@ -705,7 +798,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   border-color: var(--color-gold);
   color: var(--color-gold);
   font-weight: 600;
-  box-shadow: 0 0 10px rgba(212, 175, 55, 0.15);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
 }
 
 /* 10. CARDS, PANELS & CONTAINERS */
@@ -756,7 +849,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 .stat-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-color-subtle);
+  border: 1px solid var(--border-color);
   border-radius: var(--border-radius-md);
   padding: 22px;
   display: flex;
@@ -769,13 +862,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 .stat-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 100%;
-  background: var(--color-gold);
+  display: none;
 }
 
 .stat-card:hover {
@@ -858,6 +945,19 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 .crm-table tr:hover td {
   background: var(--bg-hover);
+}
+
+.clickable-bill-row {
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+}
+
+.clickable-bill-row:hover td {
+  background: rgba(212, 175, 55, 0.08) !important;
+}
+
+.clickable-bill-row:hover td:first-child {
+  border-left: 3px solid var(--color-gold);
 }
 
 .crm-table tr:last-child td {
@@ -1066,15 +1166,15 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   height: 72px;
   border-radius: var(--border-radius-full);
   object-fit: cover;
-  border: 3px solid var(--color-gold);
+  border: 2px solid var(--border-color);
   flex-shrink: 0;
   background: var(--bg-tertiary);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-gold);
+  color: var(--color-cream);
   font-size: 1.6rem;
-  box-shadow: var(--shadow-gold);
+  box-shadow: var(--shadow-sm);
 }
 
 .camera-box {
@@ -1103,10 +1203,10 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   width: 100px;
   height: 100px;
   border-radius: var(--border-radius-full);
-  border: 3px solid var(--color-gold);
+  border: 2px solid var(--border-color);
   overflow: hidden;
   margin: 0 auto 12px;
-  box-shadow: var(--shadow-gold);
+  box-shadow: var(--shadow-sm);
   background: var(--bg-tertiary);
 }
 
@@ -1224,14 +1324,14 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  border-bottom: 2px solid #D4AF37;
+  border-bottom: 2px solid var(--border-color);
   padding-bottom: 18px;
   margin-bottom: 20px;
 }
 
 .invoice-title {
   font-family: "Cinzel", Georgia, serif;
-  color: #9B7812;
+  color: var(--color-cream);
   font-size: 1.6rem;
   font-weight: 700;
 }
@@ -1243,8 +1343,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 .invoice-table th {
-  background: #F8F5EE;
-  color: #9B7812;
+  background: var(--bg-tertiary);
+  color: var(--color-cream);
   font-family: "Cinzel", Georgia, serif;
   padding: 10px 12px;
   border: 1px solid #E5DFD0;
@@ -1321,7 +1421,14 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 /* 19. RESPONSIVE DESIGN */
+.mobile-menu-trigger {
+  display: none;
+}
+
 @media (max-width: 1024px) {
+  .mobile-menu-trigger {
+    display: inline-flex;
+  }
   .sidebar {
     transform: translateX(-100%);
   }

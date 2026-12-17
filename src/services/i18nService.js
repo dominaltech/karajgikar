@@ -1,7 +1,17 @@
 /* ==========================================================================
    KARAJGIKAR JEWELLERS CRM - MULTI-LANGUAGE I18N SERVICE (i18nService.js)
-   Supports: English (en), Marathi (mr), Hindi (hi)
+   Supports configurable languages: English (en), Marathi (mr), Hindi (hi)
    ========================================================================== */
+
+export const AVAILABLE_LANGUAGES = [
+  { code: 'en', label: 'English', nativeName: 'English' },
+  { code: 'mr', label: 'Marathi', nativeName: 'मराठी' },
+  { code: 'hi', label: 'Hindi', nativeName: 'हिंदी' }
+];
+
+export function getAvailableLanguages() {
+  return AVAILABLE_LANGUAGES;
+}
 
 export const translations = {
   en: {
@@ -21,9 +31,10 @@ export const translations = {
     nav_purchases: "Purchases",
     nav_followups: "Follow-ups",
     nav_birthdays: "Birthdays & Anniv.",
-    nav_festivals: "Festivals & Offers",
+    nav_festivals: "Festivals",
     nav_inactive: "Win-Back List",
     nav_messages: "Message Queue",
+    nav_logs: "Logs & Diagnostics",
     nav_settings: "Settings",
 
     // Win-back Section
@@ -88,7 +99,27 @@ export const translations = {
     // Settings
     settings_title: "Settings & System Configurations",
     settings_sub: "Manage business details, visual themes, automated wishes, and database backups.",
-    btn_save_config: "Save Configurations"
+    btn_save_config: "Save Configurations",
+
+    // UI Updates
+    col_birth_date: "Birth Date",
+    col_anniversary_date: "Anniversary Date",
+    customer_photo: "Customer Photo",
+    capture_photo: "Capture Photo",
+    retake_photo: "Retake Photo",
+    open_camera: "Open Webcam",
+    save_photo: "Save Photo",
+    update_photo: "Update Photo",
+    lang_settings_title: "Language & Localization",
+    lang_settings_sub: "Configure active interface language across the CRM.",
+    festival_name: "Festival Name",
+    festival_date: "Festival Date",
+
+    // Dashboard celebrations
+    upcoming_celebrations_title: "Upcoming Birthdays & Anniversaries",
+    upcoming_celebrations_sub: "Customers celebrating in the next 7 days",
+    no_celebrations_title: "No Upcoming Celebrations",
+    no_celebrations_sub: "No birthdays or anniversaries in the next 7 days."
   },
 
   mr: {
@@ -108,9 +139,10 @@ export const translations = {
     nav_purchases: "खरेदी नोंदी",
     nav_followups: "फॉलो-अप",
     nav_birthdays: "वाढदिवस व वर्धापनदिन",
-    nav_festivals: "सण व ऑफर्स",
+    nav_festivals: "सण",
     nav_inactive: "सुप्त ग्राहक यादी",
     nav_messages: "संदेश रांग (Queue)",
+    nav_logs: "लॉग्स व निदान (Logs)",
     nav_settings: "सेटिंग्ज",
 
     // Win-back Section
@@ -175,7 +207,27 @@ export const translations = {
     // Settings
     settings_title: "सिस्टम व दुकान सेटिंग्ज",
     settings_sub: "दुकानाची माहिती, संदेश टेम्पलेट्स, बॅकअप आणि पासवर्ड व्यवस्थापन.",
-    btn_save_config: "माहिती जतन करा"
+    btn_save_config: "माहिती जतन करा",
+
+    // UI Updates
+    col_birth_date: "जन्म तारीख",
+    col_anniversary_date: "वर्धापनदिन तारीख",
+    customer_photo: "ग्राहकाचे छायाचित्र",
+    capture_photo: "फोटो काढा",
+    retake_photo: "पुन्हा फोटो काढा",
+    open_camera: "कॅमेरा सुरू करा",
+    save_photo: "फोटो जतन करा",
+    update_photo: "फोटो बदला",
+    lang_settings_title: "भाषा सेटिंग्ज",
+    lang_settings_sub: "तुमची पसंतीची भाषा निवडा.",
+    festival_name: "सणाचे नाव",
+    festival_date: "सणाची तारीख",
+
+    // Dashboard celebrations
+    upcoming_celebrations_title: "पुढील वाढदिवस व वर्धापनदिन",
+    upcoming_celebrations_sub: "पुढील ७ दिवसांतील सण व वाढदिवस साजरे करणारे ग्राहक",
+    no_celebrations_title: "पुढील कोणतेही उत्सव नाहीत",
+    no_celebrations_sub: "पुढील ७ दिवसांत कोणताही वाढदिवस किंवा वर्धापनदिन नाही."
   },
 
   hi: {
@@ -195,9 +247,10 @@ export const translations = {
     nav_purchases: "खरीद रिकॉर्ड",
     nav_followups: "फॉलो-अप",
     nav_birthdays: "जन्मदिन व वर्षगांठ",
-    nav_festivals: "त्योहार व ऑफर्स",
+    nav_festivals: "त्योहार",
     nav_inactive: "निष्क्रिय ग्राहक सूची",
     nav_messages: "संदेश कतार (Queue)",
+    nav_logs: "लॉग्स और डायग्नोस्टिक्स",
     nav_settings: "सेटिंग्स",
 
     // Win-back Section
@@ -262,7 +315,27 @@ export const translations = {
     // Settings
     settings_title: "सिस्टम और स्टोर सेटिंग्स",
     settings_sub: "दुकान का विवरण, बधाई संदेश, डेटा बैकअप और सुरक्षा सेटिंग्स।",
-    btn_save_config: "सेटिंग्स सहेजें"
+    btn_save_config: "सेटिंग्स सहेजें",
+
+    // UI Updates
+    col_birth_date: "जन्म तिथि",
+    col_anniversary_date: "वर्षगांठ तिथि",
+    customer_photo: "ग्राहक फोटो",
+    capture_photo: "फोटो खींचें",
+    retake_photo: "दोबारा फोटो लें",
+    open_camera: "कैमरा खोलें",
+    save_photo: "फोटो सहेजें",
+    update_photo: "फोटो बदलें",
+    lang_settings_title: "भाषा सेटिंग्स",
+    lang_settings_sub: "अपनी पसंदीदा भाषा का चयन करें।",
+    festival_name: "त्योहार का नाम",
+    festival_date: "त्योहार की तिथि",
+
+    // Dashboard celebrations
+    upcoming_celebrations_title: "आगामी जन्मदिन व वर्षगांठ",
+    upcoming_celebrations_sub: "अगले ७ दिनों में उत्सव मनाने वाले ग्राहक",
+    no_celebrations_title: "कोई आगामी उत्सव नहीं",
+    no_celebrations_sub: "अगले ७ दिनों में कोई जन्मदिन या वर्षगांठ नहीं है।"
   }
 };
 

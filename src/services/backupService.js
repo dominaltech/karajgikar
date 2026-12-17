@@ -59,5 +59,30 @@ export async function resetAllData() {
   for (const store of STORES) {
     await clearStore(store);
   }
+
+  // Clear all crm_ localStorage items
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('crm_')) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+    localStorage.setItem('crm_customers_seeded', 'true');
+    localStorage.setItem('crm_clean_slate_20261103', 'true');
+  } catch (e) {
+    // ignore
+  }
+
+  // Notify server to clear its sync cache
+  try {
+    const origin = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.startsWith('http')) ? window.location.origin : 'http://localhost:5173';
+    await fetch(`${origin}/api/reset-sync-cache`, { method: 'POST' });
+  } catch (e) {
+    // ignore
+  }
+
   return true;
 }

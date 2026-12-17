@@ -4,7 +4,7 @@
   "description": "Offline relationship management app for Karajgikar Jewellers",
   "icons": [
     {
-      "src": "assets/logo.svg",
+      "src": "/assets/logo.svg",
       "type": "image/svg+xml",
       "sizes": "any",
       "purpose": "any maskable"

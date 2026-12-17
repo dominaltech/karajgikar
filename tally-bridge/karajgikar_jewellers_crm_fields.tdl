@@ -1,0 +1,75 @@
+;; =========================================================================
+;; KARAJGIKAR JEWELLERS CRM - DEDICATED TALLY PRIME CRM FIELDS (TDL)
+;; Adds dedicated Mobile, DOB, and Anniversary fields directly into
+;; the Party Details (Buyer Details) popup screen in Tally Prime.
+;; =========================================================================
+
+;; 1. Add fields into all standard Tally Prime Buyer/Consignee Party Details Parts
+[#Part: EI Buyer]
+  Add : Line : KJCrmMobileLine
+  Add : Line : KJCrmDobLine
+  Add : Line : KJCrmAnnivLine
+
+[#Part: EI Consignee]
+  Add : Line : KJCrmMobileLine
+  Add : Line : KJCrmDobLine
+  Add : Line : KJCrmAnnivLine
+
+[#Part: EI Buyer Details]
+  Add : Line : KJCrmMobileLine
+  Add : Line : KJCrmDobLine
+  Add : Line : KJCrmAnnivLine
+
+[#Part: EI Consignee Details]
+  Add : Line : KJCrmMobileLine
+  Add : Line : KJCrmDobLine
+  Add : Line : KJCrmAnnivLine
+
+[#Part: EI Party Details]
+  Add : Line : KJCrmMobileLine
+  Add : Line : KJCrmDobLine
+  Add : Line : KJCrmAnnivLine
+
+[#Part: VCH BuyerDetails]
+  Add : Line : KJCrmMobileLine
+  Add : Line : KJCrmDobLine
+  Add : Line : KJCrmAnnivLine
+
+;; 2. Line & Label Definitions
+[Line: KJCrmMobileLine]
+  Fields : Medium Prompt, KJCustomerMobileField
+  Local : Field : Medium Prompt : Set as : "Customer Mobile:"
+  Space Top : 0.25
+
+[Line: KJCrmDobLine]
+  Fields : Medium Prompt, KJCustomerDOBField
+  Local : Field : Medium Prompt : Set as : "Date of Birth (DOB):"
+
+[Line: KJCrmAnnivLine]
+  Fields : Medium Prompt, KJCustomerAnnivField
+  Local : Field : Medium Prompt : Set as : "Anniversary Date:"
+  Space Bottom : 0.25
+
+;; 3. Input Field Properties
+[Field: KJCustomerMobileField]
+  Use : Short Name Field
+  Storage : KJCUSTMOBILE
+  Width : 22
+  Max : 10
+  Type : String
+
+[Field: KJCustomerDOBField]
+  Use : Uni Date Field
+  Storage : KJCUSTDOB
+  Width : 16
+
+[Field: KJCustomerAnnivField]
+  Use : Uni Date Field
+  Storage : KJCUSTANNIV
+  Width : 16
+
+;; 4. UDF Storage Definitions in Tally Prime
+[System: UDF]
+  KJCUSTMOBILE : String : 21001
+  KJCUSTDOB : Date : 21002
+  KJCUSTANNIV : Date : 21003

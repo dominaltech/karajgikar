@@ -1,0 +1,24 @@
+;; =========================================================================
+;; KARAJGIKAR JEWELLERS CRM - TALLY PRIME EVENT HOOK (karajgikar_tally_hook.tdl)
+;; 
+;; Description:
+;; This TDL extension executes on Sales Voucher Save / Print event
+;; and triggers an HTTP POST request to the local CRM Sync Agent (Port 54321).
+;;
+;; Installation in Tally Prime:
+;; 1. Press F1 (Help) -> TDL & Add-On -> F4 (Manage Local TDLs).
+;; 2. Set 'Load selected TDL files on startup' to YES.
+;; 3. Select this .tdl file.
+;; =========================================================================
+
+[#Form: Voucher]
+  Add : Option : KarajgikarVoucherSyncHook : $$IsSales:$VoucherTypeName
+
+[!Form: KarajgikarVoucherSyncHook]
+  ;; Trigger sync event on Form Accept (Ctrl+A)
+  On : Form Accept : YES : Call : SyncSalesVoucherToCRM
+
+[Function: SyncSalesVoucherToCRM]
+  00 : Log : "Karajgikar CRM: Sales Voucher Saved. Ready for automated sync."
+  10 : Exec : "curl -s -X POST http://localhost:54321/sync-now"
+  20 : Return : True

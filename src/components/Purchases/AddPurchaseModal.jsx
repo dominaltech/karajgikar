@@ -5,9 +5,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useCRM } from '../../context/CRMContext.jsx';
-import { getAllCustomers } from '../../services/customerService.js';
+import { getAllCustomers, saveCustomer } from '../../services/customerService.js';
 import { addPurchase } from '../../services/purchaseService.js';
-import { ShoppingBag, X, Check, Camera, Upload, Trash2, Image as ImageIcon } from 'lucide-react';
+import { sendThankYouSMS } from '../../services/campaignService.js';
+import { ShoppingBag, X, Check, Camera, Upload, Trash2, Image as ImageIcon, UserPlus } from 'lucide-react';
 
 export default function AddPurchaseModal({ isOpen, onClose, defaultCustomerId = null }) {
   const { showToast, triggerRefresh, activeCustomerProfileId } = useCRM();
@@ -16,12 +17,18 @@ export default function AddPurchaseModal({ isOpen, onClose, defaultCustomerId = 
   const targetCustId = defaultCustomerId || activeCustomerProfileId || '';
 
   const [customerId, setCustomerId] = useState('');
+  const [isNewCustMode, setIsNewCustMode] = useState(false);
+  const [newCustName, setNewCustName] = useState('');
+  const [newCustMobile, setNewCustMobile] = useState('');
+  const [newCustCity, setNewCustCity] = useState('Solapur');
+
   const [productName, setProductName] = useState('');
   const [category, setCategory] = useState('Gold');
   const [amount, setAmount] = useState('');
   const [purchaseDate, setPurchaseDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [productImageUrl, setProductImageUrl] = useState('');
   const [notes, setNotes] = useState('');
+  const [sendInvoiceSMS, setSendInvoiceSMS] = useState(true);
   const [loading, setLoading] = useState(false);
 
   // Camera & Image Upload state
@@ -37,8 +44,12 @@ export default function AddPurchaseModal({ isOpen, onClose, defaultCustomerId = 
       setCustomers(data);
       if (targetCustId) {
         setCustomerId(targetCustId);
+        setIsNewCustMode(false);
       } else if (data.length > 0 && !customerId) {
         setCustomerId(data[0].id);
+        setIsNewCustMode(false);
+      } else if (data.length === 0) {
+        setIsNewCustMode(true);
       }
     }
     if (isOpen) {
@@ -55,8 +66,12 @@ export default function AddPurchaseModal({ isOpen, onClose, defaultCustomerId = 
       setPurchaseDate(new Date().toISOString().slice(0, 10));
       setProductImageUrl('');
       setNotes('');
+      setNewCustName('');
+      setNewCustMobile('');
+      setNewCustCity('Solapur');
       if (targetCustId) {
         setCustomerId(targetCustId);
+        setIsNewCustMode(false);
       }
     }
     stopCamera();
@@ -148,8 +163,12 @@ export default function AddPurchaseModal({ isOpen, onClose, defaultCustomerId = 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!customerId) {
-      showToast('Please select a customer', 'warning');
+    if (!isNewCustMode && !customerId) {
+      showToast('Please select a customer or click "+ New Walk-in Customer"', 'warning');
+      return;
+    }
+    if (isNewCustMode && !newCustName.trim()) {
+      showToast('Please enter customer full name', 'warning');
       return;
     }
     if (!productName.trim()) {
@@ -167,12 +186,32 @@ export default function AddPurchaseModal({ isOpen, onClose, defaultCustomerId = 
 
     try {
       setLoading(true);
-      const selectedCust = customers.find(c => c.id === customerId);
+      let effectiveCustId = customerId;
+      let effectiveCustName = '';
+      let effectiveCustMobile = '';
 
-      await addPurchase({
-        customerId: customerId,
-        customerName: selectedCust ? selectedCust.name : '',
-        customerMobile: selectedCust ? selectedCust.mobile : '',
+      if (isNewCustMode) {
+        const cleanMob = (newCustMobile || '').replace(/\D/g, '');
+        const createdCust = await saveCustomer({
+          name: newCustName.trim(),
+          mobile: cleanMob,
+          city: newCustCity.trim() || 'Solapur',
+          category: 'Regular',
+          tags: ['Manual Showroom Entry', category]
+        });
+        effectiveCustId = createdCust.id;
+        effectiveCustName = createdCust.name;
+        effectiveCustMobile = createdCust.mobile;
+      } else {
+        const selectedCust = customers.find(c => c.id === customerId);
+        effectiveCustName = selectedCust ? selectedCust.name : '';
+        effectiveCustMobile = selectedCust ? selectedCust.mobile : '';
+      }
+
+      const savedPurchase = await addPurchase({
+        customerId: effectiveCustId,
+        customerName: effectiveCustName,
+        customerMobile: effectiveCustMobile,
         productName: productName.trim(),
         category: category,
         amount: Number(amount),
@@ -180,6 +219,21 @@ export default function AddPurchaseModal({ isOpen, onClose, defaultCustomerId = 
         productImageUrl: productImageUrl || '',
         notes: notes.trim()
       });
+
+      // Send Invoice / Thank You SMS ONLY for this newly created bill if checked
+      if (sendInvoiceSMS) {
+        const cleanMob = String(effectiveCustMobile || '').replace(/\D/g, '').slice(-10);
+        if (cleanMob.length === 10) {
+          try {
+            const smsRes = await sendThankYouSMS(cleanMob, effectiveCustName, savedPurchase.invoiceNo || savedPurchase.id);
+            if (smsRes && smsRes.return) {
+              showToast(`✨ Invoice SMS delivered to ${effectiveCustName} via AX-KARJEW-S!`, 'success');
+            }
+          } catch (smsErr) {
+            console.warn('Bill SMS dispatch error:', smsErr);
+          }
+        }
+      }
 
       showToast('Purchase recorded successfully! ✨', 'success');
       triggerRefresh();
@@ -206,10 +260,10 @@ export default function AddPurchaseModal({ isOpen, onClose, defaultCustomerId = 
 
         <form onSubmit={handleSubmit}>
           <div className="modal-body">
-            
+
             {/* Top Side-by-Side: Product Photo + Basic Info */}
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(160px, 190px) 1fr', gap: '16px', marginBottom: '16px', alignItems: 'start' }}>
-              
+
               {/* Product Photo Box */}
               <div
                 style={{
@@ -318,20 +372,63 @@ export default function AddPurchaseModal({ isOpen, onClose, defaultCustomerId = 
               {/* Core Details */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div className="form-group" style={{ marginBottom: '0' }}>
-                  <label className="form-label required">Select Customer *</label>
-                  <select
-                    className="form-select"
-                    value={customerId}
-                    onChange={(e) => setCustomerId(e.target.value)}
-                    required
-                  >
-                    <option value="">-- Select Customer --</option>
-                    {customers.map(c => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} ({c.id}) {c.mobile ? `- ${c.mobile}` : ''}
-                      </option>
-                    ))}
-                  </select>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                    <label className="form-label required" style={{ marginBottom: 0 }}>
+                      {isNewCustMode ? 'New Customer Details *' : 'Select Customer *'}
+                    </label>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      style={{ fontSize: '0.72rem', padding: '2px 8px', color: 'var(--color-gold)', borderColor: 'var(--color-gold)' }}
+                      onClick={() => setIsNewCustMode(!isNewCustMode)}
+                    >
+                      {isNewCustMode ? '← Choose Existing' : '+ Walk-in Customer'}
+                    </button>
+                  </div>
+
+                  {!isNewCustMode ? (
+                    <select
+                      className="form-select"
+                      value={customerId}
+                      onChange={(e) => setCustomerId(e.target.value)}
+                      required={!isNewCustMode}
+                    >
+                      <option value="">-- Select Customer --</option>
+                      {customers.map(c => (
+                        <option key={c.id} value={c.id}>
+                          {c.name} ({c.id}) {c.mobile ? `- ${c.mobile}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <input
+                        type="text"
+                        className="form-input"
+                        placeholder="Full Name (e.g. Suresh Patil) *"
+                        value={newCustName}
+                        onChange={(e) => setNewCustName(e.target.value)}
+                        required={isNewCustMode}
+                      />
+                      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '8px' }}>
+                        <input
+                          type="tel"
+                          className="form-input"
+                          placeholder="Mobile Number (10 digits)"
+                          value={newCustMobile}
+                          maxLength={10}
+                          onChange={(e) => setNewCustMobile(e.target.value)}
+                        />
+                        <input
+                          type="text"
+                          className="form-input"
+                          placeholder="City / Village"
+                          value={newCustCity}
+                          onChange={(e) => setNewCustCity(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '0' }}>
@@ -399,7 +496,7 @@ export default function AddPurchaseModal({ isOpen, onClose, defaultCustomerId = 
             </div>
 
             {/* Purchase Notes */}
-            <div className="form-group" style={{ marginBottom: '0' }}>
+            <div className="form-group" style={{ marginBottom: '14px' }}>
               <label className="form-label">Purchase Notes (Optional)</label>
               <textarea
                 className="form-textarea"
@@ -408,6 +505,26 @@ export default function AddPurchaseModal({ isOpen, onClose, defaultCustomerId = 
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
+            </div>
+
+            {/* Explicit SMS Toggle for this purchase */}
+            <div style={{ padding: '10px 14px', background: 'rgba(212, 175, 55, 0.08)', borderRadius: '6px', border: '1px solid rgba(212, 175, 55, 0.25)', marginBottom: '8px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', margin: 0 }}>
+                <input
+                  type="checkbox"
+                  checked={sendInvoiceSMS}
+                  onChange={(e) => setSendInvoiceSMS(e.target.checked)}
+                  style={{ width: '16px', height: '16px', accentColor: 'var(--color-gold)' }}
+                />
+                <div>
+                  <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                    Send Invoice & Thank You SMS to Customer (Header: AX-KARJEW-S)
+                  </span>
+                  <span style={{ display: 'block', fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                    Sends official Airtel DLT SMS via Fast2SMS (₹0.25). Untick if test or walk-in.
+                  </span>
+                </div>
+              </label>
             </div>
           </div>
 

@@ -32,11 +32,24 @@ export default function LoginModal() {
   return (
     <div className="login-screen">
       <div className="login-card">
-        <div className="login-logo">
-          <Lock size={32} />
-        </div>
+        <img
+          src="/assets/logo.png"
+          alt="Karajgikar Jewellers Logo"
+          style={{
+            width: '74px',
+            height: '74px',
+            borderRadius: '50%',
+            objectFit: 'cover',
+            objectPosition: 'center',
+            border: '2px solid var(--border-color)',
+            boxShadow: 'var(--shadow-md)',
+            margin: '0 auto 16px',
+            display: 'block',
+            background: '#FAF7F5'
+          }}
+        />
         <h2 className="login-title">Karajgikar Jewellers</h2>
-        <p className="login-sub">Relationship Management Console</p>
+        <p className="login-sub">ESTD. 1958 • Solapur</p>
 
         <form onSubmit={handleSubmit}>
           <div className="form-group" style={{ textAlign: 'left', marginBottom: '20px' }}>
